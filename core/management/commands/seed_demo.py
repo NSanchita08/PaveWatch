@@ -10,7 +10,8 @@ import random
 from datetime import timedelta
 from pathlib import Path
 
-from django.core.management.base import BaseCommand
+from django.conf import settings
+from django.core.management.base import BaseCommand, CommandError
 from django.core.files.base import ContentFile
 from django.utils import timezone
 from django.contrib.auth import get_user_model
@@ -37,6 +38,8 @@ class Command(BaseCommand):
         )
 
     def handle(self, *args, **options):
+        if not settings.DEBUG:
+            raise CommandError("seed_demo is for local/demo use only and cannot run when DEBUG=False.")
         self.stdout.write(self.style.NOTICE("Starting demo data seed..."))
         if options.get("refresh_images"):
             self._refresh_images()

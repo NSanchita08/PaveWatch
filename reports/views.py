@@ -1,4 +1,6 @@
 """PaveWatch report views."""
+import logging
+
 from django.shortcuts import render, get_object_or_404, redirect
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
@@ -14,6 +16,8 @@ from .services import (
     can_change_status, change_status, create_report,
     find_duplicates, add_confirmation, ALLOWED_TRANSITIONS
 )
+
+logger = logging.getLogger(__name__)
 
 
 # ---------------------------------------------------------------------------
@@ -222,7 +226,7 @@ def api_geocode(request):
                 if results:
                     return JsonResponse({"results": results})
         except Exception:
-            pass
+            logger.exception("Google geocode lookup failed; falling back to Nominatim")
 
     # Fallback: Nominatim (bounded to Bengaluru)
     try:
@@ -254,6 +258,7 @@ def api_geocode(request):
         ]
         return JsonResponse({"results": results})
     except Exception:
+        logger.exception("Nominatim geocode lookup failed")
         return JsonResponse({"results": []})
 
 
@@ -285,6 +290,7 @@ def api_suggest(request):
             suggestion["category_id"] = cat_id
         return JsonResponse({"suggestion": suggestion})
     except Exception:
+        logger.exception("AI suggestion request failed")
         return JsonResponse({"suggestion": None})
 
 

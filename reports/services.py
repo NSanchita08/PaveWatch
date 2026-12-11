@@ -1,11 +1,15 @@
 """PaveWatch business logic and services."""
 
+import logging
+
 from django.contrib.auth import get_user_model
 from django.db import transaction
 from django.utils import timezone
 from django.core.mail import send_mail
 
 from .models import Report, ReportPhoto, StatusHistory, Notification, Confirmation
+
+logger = logging.getLogger(__name__)
 
 User = get_user_model()
 
@@ -111,7 +115,7 @@ def change_status(report, new_status, changed_by, remark: str = "") -> Report:
                     fail_silently=True,
                 )
         except Exception:
-            pass
+            logger.exception("Failed to send status notification email for report %s", report.pk)
 
     return report
 

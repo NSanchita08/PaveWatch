@@ -1,5 +1,6 @@
 """Accessible walking route check using Google Directions API or OpenRouteService."""
 
+import logging
 import os
 from typing import Iterable
 
@@ -7,6 +8,8 @@ import requests
 
 from .geo import bbox, haversine_m
 from .models import Report
+
+logger = logging.getLogger(__name__)
 
 
 def decode_polyline(encoded: str) -> list[tuple[float, float]]:
@@ -210,6 +213,7 @@ def fetch_walking_route(
                 return result
         return _fetch_ors_walking(start_lat, start_lon, end_lat, end_lon, ors_key)
     except Exception:
+        logger.exception("Walking route lookup failed")
         return {
             "ok": False,
             "error": "Could not reach the routing service right now. Please try again shortly.",

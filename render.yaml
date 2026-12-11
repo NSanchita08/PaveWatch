@@ -1,0 +1,125 @@
+﻿databases:
+  - name: pavewatch-db
+    plan: free
+    databaseName: pavewatch
+    user: pavewatch
+
+services:
+  - type: web
+    name: pavewatch-web
+    runtime: python
+    plan: free
+    buildCommand: ./build.sh
+    startCommand: gunicorn config.wsgi:application
+    healthCheckPath: /healthz/
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.12"
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DEBUG
+        value: "False"
+      - key: ALLOWED_HOSTS
+        sync: false
+      - key: CSRF_TRUSTED_ORIGINS
+        sync: false
+      - key: DATABASE_URL
+        fromDatabase:
+          name: pavewatch-db
+          property: connectionString
+      - key: CLOUDINARY_URL
+        sync: false
+      - key: GOOGLE_MAPS_API_KEY
+        sync: false
+      - key: ORS_API_KEY
+        sync: false
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: AI_ENABLED
+        value: "False"
+      - key: AI_MODEL
+        value: "claude-haiku-4-5-20251001"
+
+  - type: cron
+    name: pavewatch-escalate-overdue
+    runtime: python
+    plan: starter
+    schedule: "30 2 * * *"
+    buildCommand: ./build.sh
+    startCommand: python manage.py escalate_overdue
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.12"
+      - key: SECRET_KEY
+        fromService:
+          type: web
+          name: pavewatch-web
+          envVarKey: SECRET_KEY
+      - key: DEBUG
+        value: "False"
+      - key: ALLOWED_HOSTS
+        sync: false
+      - key: CSRF_TRUSTED_ORIGINS
+        sync: false
+      - key: DATABASE_URL
+        fromDatabase:
+          name: pavewatch-db
+          property: connectionString
+      - key: CLOUDINARY_URL
+        sync: false
+
+  - type: cron
+    name: pavewatch-auto-close
+    runtime: python
+    plan: starter
+    schedule: "0 3 * * *"
+    buildCommand: ./build.sh
+    startCommand: python manage.py auto_close
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.12"
+      - key: SECRET_KEY
+        fromService:
+          type: web
+          name: pavewatch-web
+          envVarKey: SECRET_KEY
+      - key: DEBUG
+        value: "False"
+      - key: ALLOWED_HOSTS
+        sync: false
+      - key: CSRF_TRUSTED_ORIGINS
+        sync: false
+      - key: DATABASE_URL
+        fromDatabase:
+          name: pavewatch-db
+          property: connectionString
+      - key: CLOUDINARY_URL
+        sync: false
+
+  - type: cron
+    name: pavewatch-recalc-priority
+    runtime: python
+    plan: starter
+    schedule: "15 3 * * *"
+    buildCommand: ./build.sh
+    startCommand: python manage.py recalc_priority
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.12"
+      - key: SECRET_KEY
+        fromService:
+          type: web
+          name: pavewatch-web
+          envVarKey: SECRET_KEY
+      - key: DEBUG
+        value: "False"
+      - key: ALLOWED_HOSTS
+        sync: false
+      - key: CSRF_TRUSTED_ORIGINS
+        sync: false
+      - key: DATABASE_URL
+        fromDatabase:
+          name: pavewatch-db
+          property: connectionString
+      - key: CLOUDINARY_URL
+        sync: false

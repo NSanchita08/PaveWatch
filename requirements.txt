@@ -1,13 +1,56 @@
-django>=5.2,<5.3
-pillow
-python-dotenv
-whitenoise
-gunicorn
-dj-database-url
-psycopg[binary]
-requests
-anthropic
-cloudinary
-django-cloudinary-storage
-pytest
-pytest-django
+﻿#
+# This file is hand-assembled in pip-compile format (pinned). Generated on a
+# mingw Python where psycopg-binary/anthropic native wheels cannot be resolved;
+# regenerate on Linux/CI with:
+#   pip-compile --strip-extras requirements.in -o requirements.txt
+#
+anthropic==2.20.0
+    # via -r requirements.in
+asgiref==3.13.0
+    # via django
+certifi==2026.11.20
+    # via
+    #   cloudinary
+    #   requests
+charset-normalizer==3.5.3
+    # via requests
+cloudinary==1.48.0
+    # via
+    #   -r requirements.in
+    #   django-cloudinary-storage
+dj-database-url==3.1.2
+    # via -r requirements.in
+django==5.2.20
+    # via
+    #   -r requirements.in
+    #   dj-database-url
+django-cloudinary-storage==0.3.0
+    # via -r requirements.in
+gunicorn==27.0.1
+    # via -r requirements.in
+idna==3.22
+    # via requests
+pillow==13.0.0
+    # via -r requirements.in
+psycopg[binary]==3.3.10
+    # via -r requirements.in
+psycopg-binary==3.3.10
+    # via psycopg
+python-dotenv==1.2.4
+    # via -r requirements.in
+requests==2.34.2
+    # via
+    #   -r requirements.in
+    #   django-cloudinary-storage
+six==1.17.0
+    # via cloudinary
+sqlparse==0.6.1
+    # via django
+tzdata==2026.6
+    # via django
+urllib3==2.8.0
+    # via
+    #   cloudinary
+    #   requests
+whitenoise==6.12.0
+    # via -r requirements.in
