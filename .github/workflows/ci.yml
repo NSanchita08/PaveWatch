@@ -32,6 +32,11 @@ jobs:
         run: pytest -q
 
       - name: Check migrations
+        env:
+          DEBUG: "True"
+          SECRET_KEY: "ci-secret-key-for-migration-check-only-not-production"
+          ALLOWED_HOSTS: "localhost,127.0.0.1"
+          DATABASE_URL: "sqlite:///ci.sqlite3"
         run: python manage.py makemigrations --check --dry-run
 
       - name: Collect static files (DEBUG=False, dummy CLOUDINARY_URL)
