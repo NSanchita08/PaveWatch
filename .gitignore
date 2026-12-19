@@ -1,3 +1,13 @@
-reports.csv
+﻿reports.csv
 __pycache__/
 *.pyc
+
+.venv/
+venv/
+*.pyc
+__pycache__/
+db.sqlite3
+media/
+staticfiles/
+.env
+.pytest_cache/
